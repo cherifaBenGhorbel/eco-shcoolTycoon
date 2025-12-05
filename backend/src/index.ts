@@ -56,7 +56,7 @@ const app = new Elysia({
     const token = authHeader.replace("Bearer ", "");
     try {
       const payload = await jwtPlugin.verify(token);
-      return { user: payload as JWTPayload };
+      return { user: payload as unknown as JWTPayload };
     } catch (err) {
       set.status = 401;
       return { user: null };
@@ -325,11 +325,62 @@ const app = new Elysia({
     }
   )
 
-  .listen(process.env.PORT || 3000, () => {
-    console.log(
-      `🚀 Server running on http://localhost:${process.env.PORT || 3000}`
+// Start server using Node.js http module
+import http from "http";
+
+const port = process.env.PORT || 3000;
+const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
+
+const server = http.createServer(async (req, res) => {
+  // Add CORS headers
+  res.setHeader("Access-Control-Allow-Origin", corsOrigin);
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+
+  // Handle preflight requests
+  if (req.method === "OPTIONS") {
+    res.writeHead(200);
+    res.end();
+    return;
+  }
+
+  const url = new URL(req.url || "/", `http://${req.headers.host}`);
+  
+  try {
+    // Read body for POST/PATCH/PUT requests
+    let body: any = null;
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      body = await new Promise<Buffer>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        req.on("data", (chunk) => chunks.push(chunk));
+        req.on("end", () => resolve(Buffer.concat(chunks)));
+        req.on("error", reject);
+      });
+    }
+
+    const response = await app.fetch(
+      new Request(url, {
+        method: req.method,
+        headers: req.headers as any,
+        body: body && body.length > 0 ? body : null,
+        duplex: body ? ("half" as any) : undefined,
+      })
     );
-    console.log(`📚 API docs on http://localhost:${process.env.PORT || 3000}/api`);
-  });
+
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(await response.text());
+  } catch (error) {
+    console.error("Request error:", error);
+    res.writeHead(500);
+    res.end("Internal Server Error");
+  }
+});
+
+server.listen(port, () => {
+  console.log(`🚀 Server running on http://localhost:${port}`);
+  console.log(`📚 API Docs: http://localhost:${port}/api`);
+  console.log(`🔒 CORS enabled for: ${corsOrigin}`);
+});
 
 export default app;
