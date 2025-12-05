@@ -1,27 +1,20 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState } from "react";
 import ChalkParticles from "../components/ChalkParticles";
-import GameArea from "../components/GameArea";
 import Chatbot from "../components/Chatbot";
-import api from "../api/client";
+import GameArea from "../components/GameArea";
+import { useAuth } from "../context/AuthContext";
 
 export default function Dashboard() {
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState("game");
-  const [userRole, setUserRole] = useState("INITIAL");
 
-  // Fetch role on load
-  useEffect(() => {
-    api.get("/user/current/getrole")
-      .then(res => setUserRole(res.data.role || "INITIAL"))
-      .catch(() => setUserRole("INITIAL"));
-  }, []);
+
 
   return (
     <div className="min-h-screen bg-[#0b3d20] overflow-hidden relative font-determination">
       <ChalkParticles count={18} />
 
-      {/* PERFECT NAVBAR — small, elegant, retro */}
+      {/*NAVBAR */}
       <div className="relative z-20 bg-[#0f5529] border-b-8 border-[#1a4d2e]">
         <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
           
@@ -52,11 +45,6 @@ export default function Dashboard() {
                 CHAT
               </button>
             </div>
-
-            {/* Role badge */}
-            <span className="text-xs font-bold bg-[#1a4d2e] px-4 py-2 rounded border border-[#8b7b5e]">
-              {userRole}
-            </span>
 
             {/* Logout */}
             <button
