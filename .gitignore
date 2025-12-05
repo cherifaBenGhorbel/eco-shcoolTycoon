@@ -1,4 +1,4 @@
-# Logs
+# ==================== Logs ====================
 logs
 *.log
 npm-debug.log*
@@ -7,12 +7,13 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# ==================== Dependencies ====================
 node_modules
 dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# ==================== IDE ====================
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -22,3 +23,38 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# ==================== Environment ====================
+.env
+.env.local
+.env.*.local
+.env.production.local
+
+# ==================== Build ====================
+build/
+.next/
+out/
+
+# ==================== Backend-specific ====================
+backend/dist/
+backend/node_modules/
+backend/.env
+backend/prisma/.env
+
+# ==================== Frontend-specific ====================
+frontend/dist/
+frontend/node_modules/
+frontend/.env.local
+
+# ==================== Database ====================
+*.sqlite
+*.db
+*.sqlite3
+
+# ==================== OS ====================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
